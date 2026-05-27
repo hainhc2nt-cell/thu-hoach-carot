@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Kéo Thả: Thỏ Ăn Cà RỐt - Hằng Đẳng Thức</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #FF9800;
+            --background-color: #E8F5E9;
+            --text-color: #2E7D32;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1, h2 {
+            color: var(--text-color);
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #A5D6A7;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+        }
+
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        button:disabled {
+            background: #cccccc !important;
+            cursor: not-allowed !important;
+            transform: none !important;
+            box-shadow: none !important;
+            opacity: 0.7;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed #A5D6A7;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .timer { color: #E53935; }
+        .score-track { color: #1E88E5; }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .rabbit-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            background: #F1F8E9;
+            border: 3px solid #81C784;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .rabbit-avatar {
+            font-size: 70px;
+            line-height: 1;
+            margin-bottom: 10px;
+            transition: transform 0.2s;
+        }
+
+        .rabbit-mouth-zone {
+            width: 100%;
+            min-height: 80px;
+            border: 2px dashed var(--secondary-color);
+            border-radius: 10px;
+            background: #FFF3E0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #E65100;
+            padding: 10px;
+            transition: 0.3s;
+        }
+
+        .rabbit-mouth-zone.drag-over {
+            background: #FFE0B2;
+            transform: scale(1.02);
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1B5E20;
+            margin-bottom: 15px;
+        }
+
+        .answers-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            min-height: 90px;
+            padding: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            background: #FAFAFA;
+        }
+
+        .carrot {
+            background: var(--secondary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: grab;
+            font-weight: 700;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            touch-action: none;
+            user-select: none;
+        }
+
+        .carrot:active { cursor: grabbing; }
+
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-next { background: #2196F3; }
+        .btn-reset { background: #795548; }
+        .btn-submit { background: #E53935; }
+
+        .summary-info {
+            background: #F5F5F5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .text-green { color: #2E7D32; font-weight: 700; }
+        .text-red { color: #C62828; font-weight: 700; }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .game-header { font-size: 15px; }
+            .question-text { font-size: 18px; }
+            .carrot { font-size: 15px; padding: 8px 15px; }
+            th, td { padding: 8px 5px; font-size: 13px; }
+            button { padding: 10px 20px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        
+        <div id="screen-login" class="screen active">
+            <h1>🐰 THỎ CON ĂN CÀ RỐT 🥕</h1>
+            <h3 style="color:#666; margin-bottom:25px;">Thử thách 7 Hằng Đẳng Thức Đáng Nhớ</h3>
+            <div class="form-group">
+                <label for="student-name">Họ và tên học sinh:</label>
+                <input type="text" id="student-name" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="student-class">Lớp:</label>
+                <input type="text" id="student-class" placeholder="Ví dụ: 8A1" autocomplete="off">
+            </div>
+            <button id="btn-start" disabled>Vào Trò Chơi</button>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <div class="game-header">
+                <div>Câu hỏi: <span id="current-q-index">1</span>/10</div>
+                <div class="timer">⏱️ Thời gian: <span id="timer-count">0</span> giây</div>
+                <div class="score-track">Điểm hiện tại: <span id="live-score">0</span></div>
+            </div>
+
+            <div class="game-area">
+                <div class="rabbit-container">
+                    <div class="question-text" id="question-text">Đang tải câu hỏi...</div>
+                    <div class="rabbit-avatar" id="rabbit-pic">🐰</div>
+                    <div class="rabbit-mouth-zone" id="mouth-zone" data-zone="mouth">
+                        Kéo củ cà rốt đáp án thả vào miệng thỏ
+                    </div>
+                </div>
+
+                <div class="answers-container" id="carrots-zone" data-zone="pool"></div>
+            </div>
+
+            <div class="control-buttons">
+                <button id="btn-next" class="btn-next">Tiếp tục ➔</button>
+                <button id="btn-reset" class="btn-reset">Làm lại từ câu 1 ↺</button>
+                <button id="btn-submit" class="btn-submit" style="display:none;">Nộp bài 🖫</button>
+            </div>
+        </div>
+
+        <div id="screen-summary" class="screen">
+            <h2>🎉 KẾT QUẢ BÀI LÀM 🎉</h2>
+            <div class="summary-info">
+                <p><strong>Học sinh:</strong> <span id="sum-name"></span> | <strong>Lớp:</strong> <span id="sum-class"></span></p>
+                <p><strong>Điểm số cao nhất đạt được:</strong> <span id="sum-score" style="color:red; font-size:20px;"></span> / 10 điểm</p>
+                <p><strong>Thời gian làm bài lần cuối:</strong> <span id="sum-time"></span></p>
+            </div>
+
+            <h3>Chi tiết các câu hỏi</h3>
+            <div class="table-responsive">
+                <table id="detail-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Đề bài</th>
+                            <th>Đáp án đúng</th>
+                            <th>Số lần làm sai</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+            <button onclick="location.reload();" style="background:#4CAF50;">Chơi Lại Toàn Bộ (Đổi Tài Khoản)</button>
+        </div>
+
+    </div>
+
+    <script>
+        // NGÂN HÀNG 50 CÂU HỎI
+        const BANK_QUESTIONS = {
+            hdt1: [
+                { q: "(x + 1)²", a: "x² + 2x + 1" }, // Đã sửa lỗi hiển thị mũ 3 thành mũ 2 ở đây
+                { q: "(x + 2)²", a: "x² + 4x + 4" },
+                { q: "(2x + 1)²", a: "4x² + 4x + 1" },
+                { q: "(x + 3)²", a: "x² + 6x + 9" },
+                { q: "(3x + 1)²", a: "9x² + 6x + 1" },
+                { q: "(x + y)²", a: "x² + 2xy + y²" },
+                { q: "(2x + 3y)²", a: "4x² + 12xy + 9y²" }
+            ],
+            hdt2: [
+                { q: "(x - 1)²", a: "x² - 2x + 1" },
+                { q: "(x - 3)²", a: "x² - 6x + 9" },
+                { q: "(2x - 1)²", a: "4x² - 4x + 1" },
+                { q: "(x - 2)²", a: "x² - 4x + 4" },
+                { q: "(3x - 2)²", a: "9x² - 12x + 4" },
+                { q: "(x - y)²", a: "x² - 2xy + y²" },
+                { q: "(2x - y)²", a: "4x² - 4xy + y²" }
+            ],
+            hdt3: [
+                { q: "x² - 1", a: "(x - 1)(x + 1)" },
+                { q: "x² - 4", a: "(x - 2)(x + 2)" },
+                { q: "4x² - 1", a: "(2x - 1)(2x + 1)" },
+                { q: "x² - 9", a: "(x - 3)(x + 3)" },
+                { q: "9x² - 4", a: "(3x - 2)(3x + 2)" },
+                { q: "x² - y²", a: "(x - y)(x + y)" },
+                { q: "4x² - 9y²", a: "(2x - 3y)(2x + 3y)" }
+            ],
+            hdt4: [
+                { q: "(x + 1)³", a: "x³ + 3x² + 3x + 1" },
+                { q: "(x + 2)³", a: "x³ + 6x² + 12x + 8" },
+                { q: "(2x + 1)³", a: "8x³ + 12x² + 6x + 1" },
+                { q: "(x + 3)³", a: "x³ + 9x² + 27x + 27" },
+                { q: "(x + y)³", a: "x³ + 3x²y + 3xy² + y³" },
+                { q: "(2x + y)³", a: "8x³ + 12x²y + 6xy² + y³" },
+                { q: "(x + 2y)³", a: "x³ + 6x²y + 12xy² + 8y³" }
+            ],
+            hdt5: [
+                { q: "(x - 1)³", a: "x³ - 3x² + 3x - 1" },
+                { q: "(x - 2)³", a: "x³ - 6x² + 12x - 8" },
+                { q: "(2x - 1)³", a: "8x³ - 12x² + 6x - 1" },
+                { q: "(x - 3)³", a: "x³ - 9x² + 27x - 27" },
+                { q: "(x - y)³", a: "x³ - 3x²y + 3xy² - y³" },
+                { q: "(2x - y)³", a: "8x³ - 12x²y + 6xy² - y³" },
+                { q: "(x - 2y)³", a: "x³ - 6x²y + 12xy² - 8y³" }
+            ],
+            hdt6: [
+                { q: "x³ + 1", a: "(x + 1)(x² - x + 1)" },
+                { q: "x³ + 8", a: "(x + 2)(x² - 2x + 4)" },
+                { q: "8x³ + 1", a: "(2x + 1)(4x² - 2x + 1)" },
+                { q: "x³ + 27", a: "(x + 3)(x² - 3x + 9)" },
+                { q: "27x³ + 1", a: "(3x + 1)(9x² - 3x + 1)" },
+                { q: "x³ + y³", a: "(x + y)(x² - xy + y²)" },
+                { q: "8x³ + y³", a: "(2x + y)(4x² - 2xy + y²)" },
+                { q: "x³ + 8y³", a: "(x + 2y)(x² - 2xy + 4y²)" }
+            ],
+            hdt7: [
+                { q: "x³ - 1", a: "(x - 1)(x² + x + 1)" },
+                { q: "x³ - 8", a: "(x - 2)(x² + 2x + 4)" },
+                { q: "8x³ - 1", a: "(2x - 1)(4x² + 2x + 1)" },
+                { q: "x³ - 27", a: "(x - 3)(x² + 3x + 9)" },
+                { q: "27x³ - 1", a: "(3x - 1)(9x² + 3x + 1)" },
+                { q: "x³ - y³", a: "(x - y)(x² + xy + y²)" },
+                { q: "8x³ - y³", a: "(2x - y)(4x² + 2xy + y²)" }
+            ]
+        };
+
+        let studentName = "";
+        let studentClass = "";
+        let gameQuestions = [];
+        let currentIndex = 0;
+        let timerInterval = null;
+        let timeElapsed = 0;
+        let highestScore = 0;
+        let currentScore = 0;
+
+        const inputName = document.getElementById('student-name');
+        const inputClass = document.getElementById('student-class');
+        const btnStart = document.getElementById('btn-start');
+        const screenLogin = document.getElementById('screen-login');
+        const screenGame = document.getElementById('screen-game');
+        const screenSummary = document.getElementById('screen-summary');
+
+        // Hàm kiểm tra đầu vào (Mở khóa nút khi gõ đủ chữ)
+        function checkInput() {
+            const nameVal = inputName.value.trim();
+            const classVal = inputClass.value.trim();
+            if (nameVal.length > 0 && classVal.length > 0) {
+                btnStart.removeAttribute('disabled');
+            } else {
+                btnStart.setAttribute('disabled', 'true');
+            }
+        }
+        inputName.addEventListener('input', checkInput);
+        inputClass.addEventListener('input', checkInput);
+        inputName.addEventListener('keyup', checkInput);
+        inputClass.addEventListener('keyup', checkInput);
+
+        btnStart.addEventListener('click', () => {
+            studentName = inputName.value.trim();
+            studentClass = inputClass.value.trim();
+            if(!studentName || !studentClass) return;
+
+            screenLogin.classList.remove('active');
+            screenGame.classList.add('active');
+            initGame();
+        });
+
+        function getRandomElements(arr, num) {
+            const shuffled = [...arr].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, num);
+        }
+
+        function initGame() {
+            const barem = { hdt1: 1, hdt2: 1, hdt3: 2, hdt4: 2, hdt5: 1, hdt6: 2, hdt7: 2 };
+            gameQuestions = [];
+            currentIndex = 0;
+            currentScore = 0;
+
+            for (let key in barem) {
+                let chosen = getRandomElements(BANK_QUESTIONS[key], barem[key]);
+                chosen.forEach(item => {
+                    gameQuestions.push({
+                        question: item.q,
+                        correct: item.a,
+                        wrongAttempts: 0,
+                        userSelected: null
+                    });
+                });
+            }
+
+            gameQuestions = gameQuestions.sort(() => 0.5 - Math.random());
+            timeElapsed = 0;
+            document.getElementById('timer-count').innerText = timeElapsed;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeElapsed++;
+                document.getElementById('timer-count').innerText = timeElapsed;
+            }, 1000);
+
+            loadQuestion(currentIndex);
+        }
+
+        function loadQuestion(index) {
+            document.getElementById('current-q-index').innerText = index + 1;
+            document.getElementById('live-score').innerText = currentScore;
+            
+            const currentQ = gameQuestions[index];
+            document.getElementById('question-text').innerText = currentQ.question;
+            
+            const rabbitPic = document.getElementById('rabbit-pic');
+            rabbitPic.innerText = "🐰";
+            rabbitPic.style.transform = "scale(1)";
+
+            let answersSet = new Set();
+            answersSet.add(currentQ.correct);
+
+            let allAnswers = [];
+            for (let key in BANK_QUESTIONS) {
+                BANK_QUESTIONS[key].forEach(item => allAnswers.push(item.a));
+            }
+
+            while(answersSet.size < 4) {
+                let randAns = allAnswers[Math.floor(Math.random() * allAnswers.length)];
+                answersSet.add(randAns);
+            }
+
+            let finalAnswers = Array.from(answersSet).sort(() => 0.5 - Math.random());
+            const mouthZone = document.getElementById('mouth-zone');
+            const carrotsZone = document.getElementById('carrots-zone');
+            
+            mouthZone.innerHTML = "Kéo củ cà rốt đáp án thả vào miệng thỏ";
+            carrotsZone.innerHTML = "";
+
+            finalAnswers.forEach((ans, i) => {
+                const carrot = document.createElement('div');
+                carrot.className = 'carrot';
+                carrot.id = `carrot-${i}`;
+                carrot.draggable = true;
+                carrot.innerHTML = `🥕 <span>${ans}</span>`;
+                
+                carrot.addEventListener('dragstart', dragStart);
+                carrot.addEventListener('dragend', dragEnd);
+                carrot.addEventListener('touchstart', touchStart, { passive: false });
+                carrot.addEventListener('touchmove', touchMove, { passive: false });
+                carrot.addEventListener('touchend', touchEnd);
+
+                carrotsZone.appendChild(carrot);
+            });
+
+            const btnNext = document.getElementById('btn-next');
+            const btnSubmit = document.getElementById('btn-submit');
+
+            if (index === 9) {
+                btnNext.style.display = "none";
+                btnSubmit.style.display = "inline-block";
+            } else {
+                btnNext.style.display = "inline-block";
+                btnSubmit.style.display = "none";
+            }
+        }
+
+        let draggedElement = null;
+        function dragStart(e) {
+            draggedElement = this;
+            setTimeout(() => this.style.opacity = '0.5', 0);
+        }
+        function dragEnd() { this.style.opacity = '1'; }
+
+        const zones = [document.getElementById('mouth-zone'), document.getElementById('carrots-zone')];
+        zones.forEach(zone => {
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                if(this.getAttribute('data-zone') === 'mouth') this.classList.add('drag-over');
+            });
+            zone.addEventListener('dragleave', function() { this.classList.remove('drag-over'); });
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                handleDropLogic(draggedElement, this);
+            });
+        });
+
+        let touchStartPos = { x: 0, y: 0 };
+        function touchStart(e) {
+            draggedElement = this;
+            let touch = e.touches[0];
+            touchStartPos.x = touch.clientX - this.offsetLeft;
+            touchStartPos.y = touch.clientY - this.offsetTop;
+            this.style.position = 'absolute';
+            this.style.zIndex = '1000';
+        }
+
+        function touchMove(e) {
+            e.preventDefault();
+            if (!draggedElement) return;
+            let touch = e.touches[0];
+            draggedElement.style.left = (touch.clientX - touchStartPos.x) + 'px';
+            draggedElement.style.top = (touch.clientY - touchStartPos.y) + 'px';
+        }
+
+        function touchEnd(e) {
+            if (!draggedElement) return;
+            draggedElement.style.position = 'static';
+            draggedElement.style.zIndex = 'auto';
+
+            let touch = e.changedTouches[0];
+            let dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+            let targetZone = dropTarget ? dropTarget.closest('[data-zone]') : null;
+
+            if (targetZone) {
+                handleDropLogic(draggedElement, targetZone);
+            } else {
+                document.getElementById('carrots-zone').appendChild(draggedElement);
+            }
+            draggedElement = null;
+        }
+
+        function handleDropLogic(element, zone) {
+            if (!element) return;
+            const currentQ = gameQuestions[currentIndex];
+            const answerText = element.querySelector('span').innerText;
+
+            if (zone.getAttribute('data-zone') === 'mouth') {
+                const mouthZone = document.getElementById('mouth-zone');
+                if(mouthZone.querySelector('.carrot')) {
+                    const oldCarrot = mouthZone.querySelector('.carrot');
+                    document.getElementById('carrots-zone').appendChild(oldCarrot);
+                }
+                mouthZone.innerHTML = "";
+                mouthZone.appendChild(element);
+                currentQ.userSelected = answerText;
+
+                if (answerText === currentQ.correct) {
+                    document.getElementById('rabbit-pic').innerText = "😋";
+                    document.getElementById('rabbit-pic').style.transform = "scale(1.2)";
+                } else {
+                    document.getElementById('rabbit-pic').innerText = "🤢";
+                    currentQ.wrongAttempts++;
+                }
+            } else if (zone.getAttribute('data-zone') === 'pool') {
+                zone.appendChild(element);
+                currentQ.userSelected = null;
+                document.getElementById('rabbit-pic').innerText = "🐰";
+                document.getElementById('rabbit-pic').style.transform = "scale(1)";
+                document.getElementById('mouth-zone').innerHTML = "Kéo củ cà rốt đáp án thả vào miệng thỏ";
+            }
+            calculateLiveScore();
+        }
+
+        function calculateLiveScore() {
+            let tempScore = 0;
+            gameQuestions.forEach(q => {
+                if(q.userSelected === q.correct) tempScore++;
+            });
+            currentScore = tempScore;
+            document.getElementById('live-score').innerText = currentScore;
+        }
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+            if (!gameQuestions[currentIndex].userSelected) {
+                alert("Hãy kéo một củ cà rốt đáp án vào miệng thỏ trước khi tiếp tục!");
+                return;
+            }
+            currentIndex++;
+            loadQuestion(currentIndex);
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            if(confirm("Bạn có chắc chắn muốn làm lại từ đầu từ câu số 1 không? Điểm số lượt này sẽ tính lại.")) {
+                if (currentScore > highestScore) highestScore = currentScore;
+                initGame();
+            }
+        });
+
+        document.getElementById('btn-submit').addEventListener('click', () => {
+            if (!gameQuestions[currentIndex].userSelected) {
+                alert("Hãy hoàn thành câu cuối cùng trước khi Nộp bài!");
+                return;
+            }
+            clearInterval(timerInterval);
+            calculateLiveScore();
+            if (currentScore > highestScore) highestScore = currentScore;
+
+            screenGame.classList.remove('active');
+            screenSummary.classList.add('active');
+            showSummary();
+        });
+
+        function showSummary() {
+            document.getElementById('sum-name').innerText = studentName;
+            document.getElementById('sum-class').innerText = studentClass;
+            document.getElementById('sum-score').innerText = highestScore;
+            document.getElementById('sum-time').innerText = `${timeElapsed} giây`;
+
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = "";
+
+            gameQuestions.forEach((q, index) => {
+                const row = document.createElement('tr');
+                const cellIndex = document.createElement('td'); cellIndex.innerText = index + 1;
+                const cellQ = document.createElement('td'); cellQ.innerText = q.question;
+                const cellA = document.createElement('td'); cellA.innerText = q.correct;
+                const cellWrong = document.createElement('td'); cellWrong.innerText = q.wrongAttempts;
+                
+                if(q.wrongAttempts === 0) cellWrong.className = "text-green";
+                else cellWrong.className = "text-red";
+
+                row.appendChild(cellIndex); row.appendChild(cellQ); row.appendChild(cellA); row.appendChild(cellWrong);
+                tbody.appendChild(row);
+            });
+
+            if (highestScore >= 9) startConfetti();
+        }
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.style.display = 'block';
+            const ctx = canvas.getContext('2d');
+            let pieces = [];
+            let colors = ['#f44336', '#e91e63', '#9c27b0', '#2196f3', '#4caf50', '#ffeb3b', '#ff9800'];
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+
+            function update() {
+                pieces.forEach(p => {
+                    p.y += p.gravity; p.x += p.speedX; p.rotation += p.rotationSpeed;
+                    if (p.y > canvas.height) { p.y = -20; p.x = Math.random() * canvas.width; }
+                });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    ctx.save(); ctx.fillStyle = p.color;
+                    ctx.translate(p.x + p.width/2, p.y + p.height/2); ctx.rotate(p.rotation);
+                    ctx.fillRect(-p.width/2, -p.height/2, p.width, p.height); ctx.restore();
+                });
+            }
+            function loop() { update(); draw(); requestAnimationFrame(loop); }
+            for (let i = 0; i < 150; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+                    width: Math.random() * 10 + 5, height: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    gravity: Math.random() * 3 + 2, speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * Math.PI, rotationSpeed: Math.random() * 0.1 - 0.05
+                });
+            }
+            loop();
+        }
+    </script>
+</body>
+</html>
